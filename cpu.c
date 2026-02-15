@@ -1938,7 +1938,7 @@ void cpu_release(void)
 int cpu_step(void)
 {
 	u12_t op;
-	u8_t i;
+	u8_t i = 0;
 	breakpoint_t *bp = g_breakpoints;
 	static u8_t previous_cycles = 0;
 
@@ -1999,7 +1999,8 @@ int cpu_step(void)
 	handle_timers();
 
 	/* Check if there is any pending interrupt */
-	if (I && i != 0 && i != 58) { // Do not process interrupts after a PSET or EI operation
+	/* When halted, any interrupt can wake the CPU. Do not process interrupts after a PSET or EI operation */
+	if (I && (cpu_halted || (i != 0 && i != 58))) {
 		process_interrupts();
 	}
 
