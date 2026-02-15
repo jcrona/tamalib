@@ -209,6 +209,8 @@ static timestamp_t ref_ts;
 static bool_t cpu_halted = 0;
 static u32_t cpu_frequency = OSC1_FREQUENCY; // in hz
 static u32_t scaled_cycle_accumulator = 0;
+/* Remainder of (ideal time in ts_freq units) / (cpu_frequency * speed_ratio); avoids drift from truncation */
+static u32_t ts_remainder_accumulator = 0;
 
 
 static state_t cpu_state = {
@@ -283,6 +285,7 @@ void cpu_free_bp(breakpoint_t **list)
 void cpu_set_speed(u8_t speed)
 {
 	speed_ratio = speed;
+	ts_remainder_accumulator = 0; /* denominator changed */
 }
 
 state_t * cpu_get_state(void)
@@ -570,12 +573,14 @@ static void set_io(u12_t n, u4_t v)
 				/* OSC3 */
 				cpu_frequency = OSC3_FREQUENCY;
 				scaled_cycle_accumulator = 0;
+				ts_remainder_accumulator = 0;
 				//g_hal->log(LOG_INFO, "Switch to OSC3\n");
 			}
 			if (!(v & 0x8) && cpu_frequency != OSC1_FREQUENCY) {
 				/* OSC1 */
 				cpu_frequency = OSC1_FREQUENCY;
 				scaled_cycle_accumulator = 0;
+				ts_remainder_accumulator = 0;
 				//g_hal->log(LOG_INFO, "Switch to OSC1\n");
 			}
 			break;
@@ -1696,6 +1701,7 @@ static const op_t ops[] = {
 static timestamp_t wait_for_cycles(timestamp_t since, u8_t cycles) {
 	timestamp_t deadline;
 	u32_t ticks_pending;
+	u32_t denom;
 
 	/* The tick counter always works at TICK_FREQUENCY,
 	 * while the CPU runs at cpu_frequency
@@ -1713,7 +1719,13 @@ static timestamp_t wait_for_cycles(timestamp_t since, u8_t cycles) {
 		return g_hal->get_timestamp();
 	}
 
-	deadline = since + (cycles * ts_freq)/(cpu_frequency * speed_ratio);
+	denom = cpu_frequency * (u32_t)speed_ratio;
+	ts_remainder_accumulator += (u32_t)cycles * ts_freq;
+
+	/* Integer division truncates; remainder is kept to avoid drift over time */
+	deadline = since + (timestamp_t)(ts_remainder_accumulator / denom);
+	ts_remainder_accumulator %= denom;
+
 	g_hal->sleep_until(deadline);
 
 	return deadline;
@@ -1916,6 +1928,7 @@ void cpu_reset(void)
 	SET_IO_MEMORY(memory, REG_K00_K03_INPUT_RELATION, 0xF); // Active high
 
 	cpu_frequency = OSC1_FREQUENCY;
+	ts_remainder_accumulator = 0;
 
 	cpu_sync_ref_timestamp();
 }
