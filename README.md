@@ -20,6 +20,13 @@ So far, it has been successfully implemented on different platforms:
 TamaLIB cannot be used as is. In order to create life on a specific target, you need to import all TamaLIB related __.c__ and __.h__ files in your project (for instance in a __lib__ subfolder), to create a __hal_types.h__ file using the template provided and to implement the __hal_t__ structure, that will act as an abstraction layer between TamaLIB and your OS or SDK (detailed information can be found in __hal.h__). This abstraction layer basically connects TamaLIB to your target's buttons, clock, audio and screen, while also defining the C types that TamaLIB should use to represent 4-bit, 5-bit, 8-bit, 12-bit, 13-bit and 32-bit variables. Once done, you will be able to call the TamaLIB API from your project.
 
 
+## Build options
+
+The following options can be set to __0__ or __1__ by your build system (for instance with `-DOPTION=1`) to adjust the trade-off between memory footprint and speed to your target (default values are defined in __cpu.h__):
+- `LOW_FOOTPRINT` (enabled by default): Reduces the footprint of the emulated memory buffer in RAM from 4096 4-bit variables (most likely 4096 bytes) to about 550 bytes, by packing two 4-bit values per byte and not buffering invalid memory areas, while slightly increasing the number of operations needed to read/write from/to it. Disable it if RAM is not a concern on your target.
+- `OP_LOOKUP_TABLE` (disabled by default): Decodes the OP codes using a constant lookup table of 4096 bytes instead of iterating over the list of supported OP codes at every step, which makes the emulation roughly twice as fast. Since the table is constant, it will most likely be stored in flash on MCUs, thus not increasing the RAM footprint. Enable it if your target has 4 KB of flash/ROM to spare, or if you need to speed up the emulation.
+
+
 ## Using the TamaLIB API
 
 Basically:
