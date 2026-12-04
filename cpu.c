@@ -723,6 +723,7 @@ void cpu_refresh_hw(void)
 		{ MEM_DISPLAY2_ADDR, MEM_DISPLAY2_SIZE }, /* Display Memory 2 */
 		{ REG_BUZZER_CTRL1, 1 }, /* Buzzer frequency */
 		{ REG_R40_R43_BZ_OUTPUT_PORT, 1 }, /* Buzzer enabled */
+		{ REG_CPU_OSC3_CTRL, 1 }, /* CPU clock (OSC1/OSC3) */
 
 		{ 0, 0 }, // end of list
 	};
