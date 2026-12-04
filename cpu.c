@@ -2182,6 +2182,32 @@ void cpu_reset(void)
 	sp = 0; // undef
 	flags = 0;
 
+	/* The CPU is running, outside of any call */
+	cpu_halted = 0;
+	call_depth = 0;
+
+	/* All interrupts disabled and cleared */
+	for (i = 0; i < INT_SLOT_NUM; i++) {
+		interrupts[i].factor_flag_reg = 0;
+		interrupts[i].mask_reg = 0;
+		interrupts[i].triggered = 0;
+	}
+
+	/* Timers restarted, prog timer stopped */
+	tick_counter = 0;
+	clk_timer_2hz_timestamp = 0;
+	clk_timer_4hz_timestamp = 0;
+	clk_timer_8hz_timestamp = 0;
+	clk_timer_16hz_timestamp = 0;
+	clk_timer_32hz_timestamp = 0;
+	clk_timer_64hz_timestamp = 0;
+	clk_timer_128hz_timestamp = 0;
+	clk_timer_256hz_timestamp = 0;
+	prog_timer_timestamp = 0;
+	prog_timer_enabled = 0;
+	prog_timer_data = 0;
+	prog_timer_rld = 0;
+
 	/* Init RAM to zeros */
 	for (i = 0; i < MEM_BUFFER_SIZE; i++) {
 		memory[i] = 0;
@@ -2192,6 +2218,7 @@ void cpu_reset(void)
 	SET_IO_MEMORY(memory, REG_K00_K03_INPUT_RELATION, 0xF); // Active high
 
 	cpu_frequency = OSC1_FREQUENCY;
+	scaled_cycle_accumulator = 0;
 	ts_remainder_accumulator = 0;
 
 	cpu_sync_ref_timestamp();
