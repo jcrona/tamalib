@@ -59,6 +59,14 @@
 #define LOW_FOOTPRINT				1
 #endif
 
+#ifndef OP_LOOKUP_TABLE
+/* Set this to 1 to decode OP codes using a lookup table of 4096 u8_t (bytes for sure, most likely stored in flash
+ * on MCUs since it is constant) instead of iterating over the list of supported OP codes, which significantly
+ * reduces the number of operations needed to execute each instruction.
+ */
+#define OP_LOOKUP_TABLE				0
+#endif
+
 #if LOW_FOOTPRINT
 /* Invalid memory areas are not buffered to reduce the footprint of the library in memory */
 #define MEM_BUFFER_SIZE				(MEM_RAM_SIZE + MEM_DISPLAY1_SIZE + MEM_DISPLAY2_SIZE + MEM_IO_SIZE)/2
