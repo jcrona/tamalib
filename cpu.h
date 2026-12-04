@@ -53,7 +53,7 @@
 
 #ifndef LOW_FOOTPRINT
 /* Reduce the footprint of the memory buffer from 4096 u4_t (most likely bytes)
- * to 464 u8_t (bytes for sure), while increasing slightly the number of
+ * to 550 u8_t (bytes for sure, 464 if only E0C6S46 is supported), while increasing slightly the number of
  * operations needed to read/write from/to it.
  */
 #define LOW_FOOTPRINT				1
